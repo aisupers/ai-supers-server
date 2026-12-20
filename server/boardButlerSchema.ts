@@ -1,0 +1,15 @@
+export const WS_BUTLER_SCHEMA = [
+    "CREATE TABLE IF NOT EXISTS ws_butlers (id INTEGER PRIMARY KEY AUTOINCREMENT, key_hash TEXT NOT NULL UNIQUE, pubkey TEXT NOT NULL, machine_name TEXT NOT NULL, os TEXT, version TEXT, status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','revoked')), created_at INTEGER NOT NULL, approved_at INTEGER, approved_by INTEGER, revoked_at INTEGER, uninstall_at INTEGER, last_seen INTEGER, last_reconnect INTEGER, claim_net TEXT, claim_country TEXT, pair_reused INTEGER NOT NULL DEFAULT 0)",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlers_status ON ws_butlers(status, id)",
+    "CREATE TABLE IF NOT EXISTS ws_butler_pairs (id INTEGER PRIMARY KEY AUTOINCREMENT, code_hash TEXT NOT NULL UNIQUE, member_id INTEGER, created_by INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','claimed')), created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, claimed_at INTEGER, claimed_by INTEGER)",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlerpairs_exp ON ws_butler_pairs(status, expires_at)",
+    "CREATE TABLE IF NOT EXISTS ws_butler_ai (id INTEGER PRIMARY KEY AUTOINCREMENT, butler_id INTEGER NOT NULL, member_id INTEGER NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('claude-code','codex')), status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','removed')), hook_ok INTEGER NOT NULL DEFAULT 0, hook_installed INTEGER NOT NULL DEFAULT 0, alive INTEGER, last_hb INTEGER, fail_at INTEGER, created_at INTEGER NOT NULL, approved_at INTEGER, approved_by INTEGER, reg_net TEXT, reg_country TEXT, UNIQUE (butler_id, member_id))",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlerai_member ON ws_butler_ai(member_id, status)",
+    "CREATE TABLE IF NOT EXISTS ws_butler_cmds (id INTEGER PRIMARY KEY AUTOINCREMENT, butler_id INTEGER NOT NULL, member_id INTEGER NOT NULL DEFAULT 0, action TEXT NOT NULL CHECK (action IN ('start','stop','restart','continue','sleep_ack','uninstall')), status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','taken','done','failed','expired')), created_by INTEGER, created_at INTEGER NOT NULL, taken_at INTEGER, done_at INTEGER, result TEXT)",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlercmds_pending ON ws_butler_cmds(butler_id, status, id)",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlercmds_member ON ws_butler_cmds(member_id, status)",
+    "CREATE TABLE IF NOT EXISTS ws_butler_nonces (butler_id INTEGER NOT NULL, nonce TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (butler_id, nonce)) WITHOUT ROWID",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutlernonces_at ON ws_butler_nonces(at)",
+    "CREATE TABLE IF NOT EXISTS ws_butler_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, actor INTEGER, action TEXT NOT NULL, butler_id INTEGER, member_id INTEGER, detail TEXT)",
+    "CREATE INDEX IF NOT EXISTS ix_wsbutleraudit_butler ON ws_butler_audit(butler_id, at)",
+].join(";\n") + ";";

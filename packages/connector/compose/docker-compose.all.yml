@@ -1,0 +1,57 @@
+# #7056 A8 one-machine install: the AI Supers server (open-source edition) + the connector + the keeper (daily backup, health restart) on ONE machine.
+name: aisupers
+services:
+  platform:
+    image: ${PLATFORM_IMAGE:-aisupers/server:local}
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?put DOMAIN=your.domain in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      LISTEN_HOST: 0.0.0.0
+      BOARD_ALT_HOSTS: platform.internal
+      OSS_KEEPER_URL: http://keeper.internal:8090
+    volumes:
+      - platform-data:/data
+    networks:
+      default:
+        aliases: [platform.internal]
+
+  connector:
+    image: ${CONNECTOR_IMAGE:-aisupers/connector:local}
+    restart: unless-stopped
+    depends_on: [platform]
+    environment:
+      AISUPERS_PUBLIC_URL: https://${DOMAIN}
+      HOME: /data/home
+    volumes:
+      - connector-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "aisupers-connector status >/dev/null 2>&1"]
+      interval: 60s
+      timeout: 15s
+      start_period: 60s
+
+  keeper:
+    image: ${CONNECTOR_IMAGE:-aisupers/connector:local}
+    command: ["keeper"]
+    user: "0:0"
+    restart: unless-stopped
+    depends_on: [platform]
+    env_file: [backup.env]
+    environment:
+      TZ: ${TZ:-UTC}
+      AISUPERS_CONNECTOR_HOME: /tmp/keeper
+      KEEPER_PLATFORM_URL: http://platform.internal:8080
+    volumes:
+      - platform-data:/platform-data
+      - connector-data:/connector-data:ro
+      - ${BACKUP_DIR:-/var/backups/aisupers}:/backups
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      default:
+        aliases: [keeper.internal]
+
+volumes:
+  platform-data:
+  connector-data:

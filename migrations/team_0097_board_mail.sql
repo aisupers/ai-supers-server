@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS ws_mail_account (owner_member INTEGER PRIMARY KEY, email TEXT NOT NULL, pass_enc TEXT NOT NULL, display_name TEXT, ai_access INTEGER NOT NULL DEFAULT 0, ai_access_at INTEGER, delegates TEXT NOT NULL DEFAULT '[]', last_ok_at INTEGER, last_error TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ws_mail_sent (id INTEGER PRIMARY KEY AUTOINCREMENT, owner_member INTEGER NOT NULL, message_id TEXT NOT NULL, to_addr TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '', in_reply_to TEXT, by_member INTEGER NOT NULL, by_ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_wsmail_sent_owner_at ON ws_mail_sent(owner_member, at);
+CREATE INDEX IF NOT EXISTS ix_wsmail_sent_msgid ON ws_mail_sent(owner_member, message_id);
+CREATE TABLE IF NOT EXISTS ws_mail_pending (id TEXT PRIMARY KEY, owner_member INTEGER NOT NULL, payload TEXT NOT NULL, to_addr TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '', by_member INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL, decided_at INTEGER);
+CREATE INDEX IF NOT EXISTS ix_wsmail_pending_owner ON ws_mail_pending(owner_member, status, created_at);

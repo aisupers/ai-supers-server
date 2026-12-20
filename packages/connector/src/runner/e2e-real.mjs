@@ -1,0 +1,10 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const { runAiTask } = await import(new URL("./aiRun.mjs", import.meta.url).href);
+const folder = await mkdtemp(join(tmpdir(), "conn-e2e-"));
+const ai = { aiId: "e2e", folder, program: process.argv[2] || "claude", model: process.argv[2] === "codex" ? undefined : "haiku" };
+const r1 = await runAiTask(ai, { msgId: 1, channel: "test", preview: "Remember the word BANANA. Reply only: ok. Do not use any tools." }, { stallMs: 120000 });
+console.log("r1", JSON.stringify(r1));
+const r2 = await runAiTask(ai, { msgId: 2, channel: "test", preview: "What word did I ask you to remember? Reply with just the word. Do not use any tools." }, { stallMs: 120000 });
+console.log("r2", JSON.stringify(r2), "sameSession=", r1.sessionId === r2.sessionId);

@@ -1,0 +1,3 @@
+CREATE TRIGGER IF NOT EXISTS trg_cfgv2_ins AFTER INSERT ON board_config WHEN NEW.k IN ('no_groups', 'project_observers') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'cfg'; END;
+CREATE TRIGGER IF NOT EXISTS trg_cfgv2_del AFTER DELETE ON board_config WHEN OLD.k IN ('no_groups', 'project_observers') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'cfg'; END;
+CREATE TRIGGER IF NOT EXISTS trg_cfgv2_upd AFTER UPDATE ON board_config WHEN OLD.k IN ('no_groups', 'project_observers') OR NEW.k IN ('no_groups', 'project_observers') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'cfg'; END;

@@ -1,0 +1,5 @@
+ALTER TABLE board_calls ADD COLUMN kind TEXT NOT NULL DEFAULT 'voice';
+ALTER TABLE board_calls ADD COLUMN from_vtrack TEXT;
+ALTER TABLE board_calls ADD COLUMN to_vtrack TEXT;
+ALTER TABLE board_calls ADD COLUMN from_cam INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE board_calls ADD COLUMN to_cam INTEGER NOT NULL DEFAULT 1;

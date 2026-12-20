@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS board_reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, channel TEXT NOT NULL, content TEXT NOT NULL, next_at INTEGER NOT NULL, every_min INTEGER NOT NULL DEFAULT 0, call INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_by INTEGER, created_name TEXT, created_at INTEGER NOT NULL, last_at INTEGER, fired INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_board_reminders_due ON board_reminders(active, next_at);

@@ -1,0 +1,21 @@
+export const HIGH_RISK: Record<string, string> = {
+    enroll_outreach_contacts: "把这批联系人放进开发信序列，之后会按每天上限自动给他们发冷邮件（发出去收不回；对方回信 / 退信 / 退订自动停）",
+    send_trade_quote: "把这张报价单 / 形式发票发给买家（发邮件，或者只把买家链接标成可打开）—— 买家马上能看到、能在线确认，发出去收不回；之后再改会存成新版本",
+    send_whatsapp_message: "用站主的 WhatsApp 商业号给这个买家发一条消息（发出去收不回；按 Meta 的价目从站主自己的 Meta 账户扣费；测试模式下不会真发）",
+    send_trade_reply_draft: "把这份回复草稿发给买家（客户留言 → 进他的「我的工单」并发邮件提醒；开发信回信 → 用站点自己的发信账号发邮件；WhatsApp → 发到他的 WhatsApp），发出去收不回",
+    unmark_order_shipped: "撤销这一单的发货标记（状态回到待发货、单号清空、包裹记录删除；客户之前收到的「已发出」通知撤不回来）",
+    unblock_visitor: "解除一条拉黑 / 放行记录（解错了等于把刚挡住的人放回来 —— 拉黑多半是系统判定攻击或站主手动加的）",
+    allow_visitor: "把这个 IP / 邮箱 / 设备加进白名单，**永远放行、优先于黑名单**（加错了等于给一个地址开后门，之后所有自动拦截对它都失效）",
+    delete_shipping_zone: "删掉这个运费地区分组，连它下面的所有档位一起删（删光所有分组会回到「一个固定数」的老算法）",
+    delete_shipping_rate: "删掉这一档运费（这个区间以后按分组里其它档、都不匹配就按固定数收）",
+    delete_inquiry_rule: "删掉一条外贸询盘分配规则（以后的新询盘不再按它分给业务员；已经分出去的不受影响，只想暂停用 enabled:false）",
+    delete_media: "删掉一张站内图片（删了找不回；带 force 强删的话，还在用它的页面 / 文章 / 商品会变成破图）",
+    update_legal_page: "改写这个站的一档法律文档（隐私 / 服务条款 / 退款 / 免责 / Cookie）。**这是站主对他客人的承诺，出了事要按它执行**；覆盖掉的旧正文找不回来，而且访客立刻就能看到新版本",
+    unset_domain_route: "解绑这个域名的这个路径（访客打开这个地址会回到网站首页，原来指向的漏斗 / 页面就进不去了）",
+    delete_workflow: "删掉一条工作流（删了找不回，正在等待的客户会停在半路）",
+    delete_customer_note: "删掉一条客户备注（删了找不回）",
+    reset_ab_test: "把这个 A/B 测试的数字清零、从现在起重新计数（以前的访问和订单不删，但不再算进这个测试，已看到的对比结论要重新攒）",
+    delete_sms_template: "删掉一个短信模板（删了找不回）",
+    delete_popup: "删掉一个弹窗（连同它的展示 / 提交记录，找不回；只想停用就改 status 为 archived）",
+    delete_sms_campaign: "删掉一个短信群发（删了找不回）", unbind_my_domain: "解绑一个自有域名（这个网址立刻打不开；是主域名的话主域名会换成剩下的那个）", delete_lesson: "删一节课（连同所有学员在这一节上的学习进度，不可恢复）", set_my_credentials: "改这个站的凭据（收款 / 发信 / AI / 登录）——**收款类还需要一次性 Google 验证码**", set_payment_channels: "改客户结账时能选哪些付款方式", send_email: "真实发送邮件给客户", send_sms: "真实发送短信给客户", refund_order: "对订单发起真实退款(会退款给客户并自动撤权益/退社区)", delete_customer: "软删除客户(标记deleted,30天内可用 restore_customer 恢复;付费客户禁删)", purge_test_data: "批量删除匹配的测试客户及关联数据(物理删除不可恢复,仅清沙箱测试地址;付费客户/管理员自动跳过)", tag_customer: "给客户打标签(可能触发自动入社区等联动)", delete_blog: "删除博客", delete_page: "删除页面(连同版本,不可恢复)", delete_category: "删除分类", delete_automation: "删除自动化规则(会影响正在运行的营销流程)", delete_funnel_step: "删除漏斗步骤", delete_email_template: "删掉这个邮件模板（删了找不回；还在用它的自动化规则 / 邮件序列到发这封信时会发不出去）", delete_email_sequence: "删除邮件序列(连同步骤)", delete_product: "删除产品", delete_community: "删除社区", delete_coupon: "删除优惠券", delete_tag: "删除标签(可能影响社区准入/自动化联动)", delete_segment: "删除动态分群(还没发的群发引用它时会拒删)", delete_webinar: "删除研讨会(有报名记录的会拒删,改用归档)", settle_affiliate_commissions: "把推广人的可结算佣金标成已结算(确认站主已经线下打款)", set_broadcast_status: "暂停 / 恢复 / 取消一封正在发的群发", grant_customer_access: "手动给客户开通课程 / 会员(等于免费送,不产生订单)", reply_to_chat: "以站主 / 客服身份在 AI 客服对话里直接回复客户(会接管这通对话)", send_sms_campaign: "真实群发营销短信(按条计费、发出去收不回)", release_affiliate_commission: "放行一笔因同 IP 被拦下的推广佣金", send_sms_campaign_test: "给一个号码发一条群发测试短信(按条计费)", revoke_customer_access: "收回客户的课程 / 会员权益(客户就看不了了;花钱买的收回也不会退款)", send_broadcast_test: "给指定邮箱发一封群发测试信", send_broadcast: "真实把这封群发发给整批客户（发出去收不回，按人数计入发信额度）", delete_knowledge: "删除客服知识条目", delete_funnel: "删除整条漏斗(连同步骤)", delete_product_category: "删除产品分类", delete_form: "删除表单(**连同已收到的留资/答卷**——那是花钱买来的名单，删了拿不回来)", delete_booking_type: "删除预约类型(已经约好的客户会失去这个预约入口)", delete_form_submission: "删除一条留资答卷(不可恢复)", delete_broadcast: "删除一条群发草稿/未到点的排程(已发送的删不了)", delete_affiliate: "删除合伙人(连同他的推广记录)", delete_affiliate_asset: "删除合伙人素材", cancel_booking: "取消一个**客户已经约好的时间**(对方可能已经安排好了行程)"
+};

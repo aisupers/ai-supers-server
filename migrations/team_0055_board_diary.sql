@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS ws_diary_entries (id TEXT PRIMARY KEY, owner_member INTEGER NOT NULL, day TEXT NOT NULL, cat TEXT NOT NULL DEFAULT '', body_raw TEXT NOT NULL DEFAULT '', body_edited TEXT, ai_title TEXT, ai_cat TEXT, ai_tags TEXT, ai_summary TEXT, tags TEXT, kind TEXT, source TEXT NOT NULL, rec_key TEXT, rec_bytes INTEGER NOT NULL DEFAULT 0, rec_secs INTEGER NOT NULL DEFAULT 0, tx_status TEXT, bytes INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER, frozen_at INTEGER);
+CREATE INDEX IF NOT EXISTS ix_wsdiary_owner_day ON ws_diary_entries(owner_member, deleted_at, day);
+CREATE INDEX IF NOT EXISTS ix_wsdiary_owner_upd ON ws_diary_entries(owner_member, updated_at);
+CREATE INDEX IF NOT EXISTS ix_wsdiary_owner_created ON ws_diary_entries(owner_member, created_at);
+CREATE INDEX IF NOT EXISTS ix_wsdiary_bin ON ws_diary_entries(owner_member, deleted_at) WHERE deleted_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_wsdiary_frozen ON ws_diary_entries(owner_member, frozen_at) WHERE frozen_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS ws_diary_settings (owner_member INTEGER PRIMARY KEY, ai_sync INTEGER NOT NULL DEFAULT 0, ai_sync_at INTEGER, dictation INTEGER NOT NULL DEFAULT 0, dictation_at INTEGER, recap INTEGER NOT NULL DEFAULT 0, recap_at INTEGER, recap_week TEXT, cats TEXT, text_bytes INTEGER NOT NULL DEFAULT 0, entries INTEGER NOT NULL DEFAULT 0, export_nonce TEXT, export_exp INTEGER, updated_at INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ws_diary_cards (msg_id INTEGER PRIMARY KEY, owner_member INTEGER NOT NULL, entry_id TEXT NOT NULL, channel TEXT NOT NULL, hash TEXT NOT NULL, sig TEXT NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER);
+CREATE INDEX IF NOT EXISTS ix_wsdiary_cards_owner ON ws_diary_cards(owner_member, created_at);

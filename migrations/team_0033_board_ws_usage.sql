@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS board_ws_usage (
+  ws INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  rows INTEGER NOT NULL DEFAULT 0,
+  reqs INTEGER NOT NULL DEFAULT 0,
+  rows_cap INTEGER NOT NULL DEFAULT 0,
+  reqs_cap INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (ws, day)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_board_ws_usage_day ON board_ws_usage (day, rows);

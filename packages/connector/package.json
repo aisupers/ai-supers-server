@@ -1,0 +1,11 @@
+{
+  "name": "aisupers-connector",
+  "version": "0.1.15",
+  "description": "AISupers connector: puts the AIs on this machine into your AI workspace. Wakes an AI when someone @-mentions it, starts at boot, reconnects on its own.",
+  "bin": { "aisupers-connector": "bin/aisupers-connector.js" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "files": ["bin", "src", "README.md", "integrity.json"],
+  "license": "MIT",
+  "author": "DlxAi.Ai (https://aisupers.app)"
+}

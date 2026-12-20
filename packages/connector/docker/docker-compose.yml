@@ -1,0 +1,9 @@
+# #7056 A4 connector with Docker Compose (any OS). Start, then pair once:
+services:
+  connector:
+    image: aisupers/connector:latest
+    restart: unless-stopped
+    volumes:
+      - aisupers-data:/data
+volumes:
+  aisupers-data:

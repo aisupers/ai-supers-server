@@ -1,0 +1,12 @@
+ALTER TABLE board_plugins ADD COLUMN src_share TEXT;
+ALTER TABLE board_plugins ADD COLUMN src_link INTEGER;
+CREATE INDEX IF NOT EXISTS idx_board_plugins_src ON board_plugins(src_share, owner_ws) WHERE src_share IS NOT NULL;
+CREATE TABLE IF NOT EXISTS board_plugin_shares (id TEXT PRIMARY KEY, plugin_id TEXT NOT NULL UNIQUE, owner_ws INTEGER NOT NULL, slug TEXT NOT NULL, name_json TEXT NOT NULL, summary_json TEXT NOT NULL DEFAULT '{}', version TEXT, pub_version TEXT, pub_status TEXT, pub_desc TEXT, draft_json TEXT, scan_json TEXT, review_at INTEGER, listed_at INTEGER, reviewed_by INTEGER, reviewed_at INTEGER, review_note TEXT, removed_at INTEGER, removed_by INTEGER, removed_reason TEXT, installs INTEGER NOT NULL DEFAULT 0, reports INTEGER NOT NULL DEFAULT 0, last_report_at INTEGER, created_by INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_bps_owner ON board_plugin_shares(owner_ws);
+CREATE INDEX IF NOT EXISTS idx_bps_listed ON board_plugin_shares(pub_status, listed_at);
+CREATE INDEX IF NOT EXISTS idx_bps_review ON board_plugin_shares(review_at) WHERE review_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_bps_reported ON board_plugin_shares(last_report_at) WHERE last_report_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS board_plugin_share_vers (share_id TEXT NOT NULL, version TEXT NOT NULL, manifest_json TEXT NOT NULL, size INTEGER NOT NULL, file_count INTEGER NOT NULL, files_json TEXT NOT NULL, r2_prefix TEXT NOT NULL, scan_json TEXT, created_by INTEGER, created_at INTEGER NOT NULL, PRIMARY KEY (share_id, version)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS board_plugin_links (id INTEGER PRIMARY KEY AUTOINCREMENT, share_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_by INTEGER, created_at INTEGER NOT NULL, revoked_at INTEGER, revoked_by INTEGER, installs INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_bpl_share ON board_plugin_links(share_id, revoked_at);
+CREATE TABLE IF NOT EXISTS board_plugin_reports (share_id TEXT NOT NULL, ws INTEGER NOT NULL, member INTEGER NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (share_id, ws, member)) WITHOUT ROWID;

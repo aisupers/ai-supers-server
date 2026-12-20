@@ -1,0 +1,69 @@
+# AI Supers App — open-source server edition (ELv2). #6933 phase 1.
+# Built from the same code as the official App; __OSS__ = true drops the official-only modules at build time.
+# Fill in your own database / bucket names and run the installer (phase 3) — nothing here points at the official service.
+name = "ai-supers-server"
+main = "worker/team.ts"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Install guides (docs/开源/*.md) are bundled as text
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "CONTROL_DB"
+database_name = "ai-supers-db"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "ai-supers-storage"
+
+[[r2_buckets]]
+binding = "COMPANY_FILES"
+bucket_name = "ai-supers-company-files"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "BOARD_WS_DO"
+class_name = "BoardWorkspaceDO"
+
+[[durable_objects.bindings]]
+name = "BOARD_HUB"
+class_name = "BoardHubDO"
+
+[[durable_objects.bindings]]
+name = "WS_AI_RUNNER"
+class_name = "WsAiRunnerDO"
+
+[[migrations]]
+tag = "v1-board-ws-do"
+new_sqlite_classes = ["BoardWorkspaceDO"]
+
+[[migrations]]
+tag = "v2-board-hub-do"
+new_sqlite_classes = ["BoardHubDO"]
+
+[[migrations]]
+tag = "v3-ws-ai-runner-do"
+new_sqlite_classes = ["WsAiRunnerDO"]
+
+[triggers]
+crons = ["*/10 * * * *", "* * * * *"]
+
+[vars]
+# Empty = use the host of each request. Set these when you serve the App on a fixed domain.
+BOARD_HOST = ""
+OIDC_ISSUER = "https://ai.aisupers.app"
+# Setup code (required for the first activation, at least 20 characters): set it as a secret, e.g. `openssl rand -hex 24 | npx wrangler secret put OSS_SETUP_CODE`.
+# The Docker image generates one on first start and prints it in the container log.
+
+[define]
+__OSS__ = "true"
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"

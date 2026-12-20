@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS board_plugins (id TEXT PRIMARY KEY, owner_ws INTEGER NOT NULL, author_member INTEGER, slug TEXT NOT NULL, name_json TEXT NOT NULL, latest TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_board_plugins_owner ON board_plugins(owner_ws, slug);
+CREATE TABLE IF NOT EXISTS board_plugin_versions (plugin_id TEXT NOT NULL, version TEXT NOT NULL, manifest_json TEXT NOT NULL, size INTEGER NOT NULL, file_count INTEGER NOT NULL, files_json TEXT NOT NULL, r2_prefix TEXT NOT NULL, created_by INTEGER, created_at INTEGER NOT NULL, PRIMARY KEY (plugin_id, version)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS ws_plugin_installs (id INTEGER PRIMARY KEY AUTOINCREMENT, plugin_id TEXT NOT NULL, version TEXT NOT NULL, granted_json TEXT NOT NULL DEFAULT '[]', pending_version TEXT, installed_by INTEGER, installed_at INTEGER NOT NULL, uninstalled_at INTEGER, docs INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_ws_plugin_installs_plugin ON ws_plugin_installs(plugin_id, uninstalled_at);
+CREATE TABLE IF NOT EXISTS ws_plugin_data (install_id INTEGER NOT NULL, coll TEXT NOT NULL, id TEXT NOT NULL, doc TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (install_id, coll, id)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_ws_plugin_data_upd ON ws_plugin_data(install_id, coll, updated_at);
+CREATE TABLE IF NOT EXISTS ws_plugin_rate (install_id INTEGER NOT NULL, win INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (install_id, win)) WITHOUT ROWID;
+ALTER TABLE board_messages ADD COLUMN via_plugin INTEGER;
+ALTER TABLE board_todos ADD COLUMN via_plugin INTEGER;

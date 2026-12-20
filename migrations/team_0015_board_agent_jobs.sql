@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS board_agent_jobs (id INTEGER PRIMARY KEY AUTOINCREMENT, member_id INTEGER NOT NULL, member_name TEXT, kind TEXT NOT NULL DEFAULT 'gen', parent_id INTEGER, input TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued', output TEXT, error TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, saved INTEGER NOT NULL DEFAULT 0, saved_at INTEGER, filed INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_board_agent_jobs_st ON board_agent_jobs(status, id);

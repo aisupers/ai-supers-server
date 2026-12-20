@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS ws_connector_pilot (ws INTEGER PRIMARY KEY, by_name TEXT, reason TEXT, at INTEGER NOT NULL);

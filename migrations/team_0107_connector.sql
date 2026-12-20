@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS ws_devices (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, os TEXT, arch TEXT, ver TEXT, key_hash TEXT NOT NULL UNIQUE, old_key_hash TEXT, old_key_until INTEGER, approved_by INTEGER, status TEXT NOT NULL DEFAULT 'active', last_seen INTEGER, created_at INTEGER NOT NULL, revoked_at INTEGER, revoked_by INTEGER);
+CREATE INDEX IF NOT EXISTS ix_wsdev_status ON ws_devices(status);
+CREATE INDEX IF NOT EXISTS ix_wsdev_oldkey ON ws_devices(old_key_hash);
+CREATE TABLE IF NOT EXISTS ws_device_pair (code_hash TEXT PRIMARY KEY, user_code TEXT NOT NULL UNIQUE, name TEXT NOT NULL, os TEXT, arch TEXT, ver TEXT, ip TEXT, city TEXT, status TEXT NOT NULL DEFAULT 'pending', decided_by INTEGER, ws INTEGER, device_id INTEGER, key_plain TEXT, last_poll INTEGER, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_wspair_exp ON ws_device_pair(expires_at);
+CREATE INDEX IF NOT EXISTS ix_wspair_status ON ws_device_pair(status, expires_at);
+CREATE TABLE IF NOT EXISTS ws_device_deny (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_wsdeny_ip ON ws_device_deny(ip, at);
+CREATE INDEX IF NOT EXISTS ix_wspair_ip ON ws_device_pair(ip, status, expires_at);
+CREATE TABLE IF NOT EXISTS ws_connector_ws (ws INTEGER PRIMARY KEY, at INTEGER NOT NULL);

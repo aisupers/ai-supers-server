@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS ws_perm_member (member_id INTEGER PRIMARY KEY, managed INTEGER NOT NULL DEFAULT 1, by_id INTEGER, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_wspm_managed ON ws_perm_member(managed);
+CREATE TABLE IF NOT EXISTS ws_grants (id INTEGER PRIMARY KEY AUTOINCREMENT, member_id INTEGER NOT NULL, cap TEXT NOT NULL, scope_json TEXT, granted_by INTEGER NOT NULL, via TEXT NOT NULL, parent_grant_id INTEGER, created_at INTEGER NOT NULL, revoked_at INTEGER, revoked_by INTEGER);
+CREATE INDEX IF NOT EXISTS ix_wsg_member ON ws_grants(member_id, revoked_at);
+CREATE INDEX IF NOT EXISTS ix_wsg_by ON ws_grants(granted_by, revoked_at);
+CREATE INDEX IF NOT EXISTS ix_wsg_parent ON ws_grants(parent_grant_id);
+CREATE TABLE IF NOT EXISTS ws_perm_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER NOT NULL, target_id INTEGER NOT NULL, action TEXT NOT NULL, caps_json TEXT NOT NULL, via TEXT NOT NULL, reason TEXT, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_wspl_target ON ws_perm_log(target_id, created_at);
+CREATE INDEX IF NOT EXISTS ix_wspl_actor ON ws_perm_log(actor_id, created_at);
+CREATE INDEX IF NOT EXISTS ix_wspl_time ON ws_perm_log(created_at);

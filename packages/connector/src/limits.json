@@ -1,0 +1,6 @@
+{
+  "_": "#7056 A15 what a failed run's output looks like when the AI can't go on. Regex sources (case-insensitive), only checked on a FAILED run. Add new wording here (or in <data>/limits.json on one machine) without changing code.",
+  "quota": ["usage limit", "rate limit", "limit reached", "quota exceeded", "hit your (usage |session |weekly )?limit", "too many requests", "insufficient_quota"],
+  "auth": ["not logged in", "please (log ?in|run .*login)", "login (required|expired)", "authentication (failed|required)", "invalid api key", "unauthorized", "\\b401\\b", "oauth token (has )?expired"],
+  "context": ["context (length|window) (exceeded|is full)", "prompt is too long", "maximum context length", "context_length_exceeded", "conversation is too long", "exceeds the context window", "input is too long for (the )?model"]
+}

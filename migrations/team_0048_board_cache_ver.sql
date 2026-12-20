@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS board_cache_ver (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
+INSERT OR IGNORE INTO board_cache_ver (k, v) VALUES ('roster', abs(random() % 1000000000));
+CREATE TRIGGER IF NOT EXISTS trg_bcv_mem_ins AFTER INSERT ON board_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_mem_del AFTER DELETE ON board_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_mem_upd AFTER UPDATE OF name, kind, status, avatar, cover ON board_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_gm_ins AFTER INSERT ON board_group_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_gm_del AFTER DELETE ON board_group_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_gm_upd AFTER UPDATE ON board_group_members BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_grp_ins AFTER INSERT ON board_groups BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_grp_del AFTER DELETE ON board_groups BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_grp_upd AFTER UPDATE ON board_groups BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_prj_ins AFTER INSERT ON board_projects BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_prj_del AFTER DELETE ON board_projects BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_prj_upd AFTER UPDATE OF avatar ON board_projects BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_cfg_ins AFTER INSERT ON board_config WHEN (NEW.k LIKE 'avatar:%' OR NEW.k = 'main_project_avatar') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_cfg_del AFTER DELETE ON board_config WHEN (OLD.k LIKE 'avatar:%' OR OLD.k = 'main_project_avatar') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE TRIGGER IF NOT EXISTS trg_bcv_cfg_upd AFTER UPDATE ON board_config WHEN (OLD.k LIKE 'avatar:%' OR OLD.k = 'main_project_avatar') OR (NEW.k LIKE 'avatar:%' OR NEW.k = 'main_project_avatar') BEGIN UPDATE board_cache_ver SET v = v + 1 WHERE k = 'roster'; END;
+CREATE INDEX IF NOT EXISTS idx_board_sessions_member ON board_sessions(member_id, revoked_at);

@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS board_presence (
+  member_id INTEGER PRIMARY KEY,
+  data TEXT NOT NULL,
+  at INTEGER NOT NULL
+);

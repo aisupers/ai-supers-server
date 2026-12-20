@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS cam_script_revs (id INTEGER PRIMARY KEY AUTOINCREMENT, script_id INTEGER NOT NULL, ws INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', by_member INTEGER, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_cam_script_revs_script ON cam_script_revs(script_id, id);

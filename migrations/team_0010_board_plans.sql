@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS board_plans (id INTEGER PRIMARY KEY AUTOINCREMENT, channel TEXT NOT NULL, day TEXT NOT NULL, time TEXT, platforms TEXT, fmt TEXT, title TEXT NOT NULL, why TEXT, owner TEXT, status TEXT NOT NULL DEFAULT 'plan', note TEXT, created_by INTEGER, created_name TEXT, created_at INTEGER NOT NULL, updated_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_board_plans_day ON board_plans(day, id);
