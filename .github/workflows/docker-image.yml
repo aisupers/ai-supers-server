@@ -1,0 +1,61 @@
+# Publishes ghcr.io/aisupers/ai-supers-server from the official signed release (the same package a self-hosted server updates to).
+# Nothing is built from this repository's source: the package is downloaded from the public update channel, its signature is checked
+# against the release key below, then the image is built from it for amd64 and arm64. Runs by itself when a new version is out.
+name: Docker image
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"
+permissions:
+  contents: read
+  packages: write
+concurrency: docker-image
+env:
+  IMAGE: ghcr.io/aisupers/ai-supers-server
+  BASE: https://ai.aisupers.app/oss/releases/pub
+  # Ed25519 public key of the official releases (base64url)
+  RELEASE_KEY: 3WLSUbU_QfHdVJn4BCQ1N6vH8-i5P3DH5mmuSMIdTX4
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to ghcr.io
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Latest release (signature and fingerprint checked)
+        id: rel
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "$BASE/latest/manifest.json" -o manifest.json
+          cat > /tmp/check.mjs <<JS
+          import { readFileSync } from "node:fs";
+          const { verifyManifest } = await import("file://$GITHUB_WORKSPACE/oss-runtime/verify.mjs");
+          const m = JSON.parse(readFileSync("manifest.json", "utf8")), ok = verifyManifest(m, process.env.RELEASE_KEY);
+          if (typeof ok === "string" || !/^\d+\.\d+\.\d+$/.test(m.version) || !/^[0-9a-f]{64}$/.test(m.sha256)) { console.error("the release manifest does not verify", ok); process.exit(1); }
+          console.log(m.version + " " + m.sha256);
+          JS
+          read -r VER SHA < <(node /tmp/check.mjs) || exit 1
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && docker manifest inspect "$IMAGE:$VER" >/dev/null 2>&1; then echo "$VER is already published"; exit 0; fi
+          curl -fsSL --retry 3 "$BASE/v$VER/oss-$VER.tar.gz" -o oss.tar.gz
+          echo "$SHA  oss.tar.gz" | sha256sum -c -
+          mkdir ctx && tar -xzf oss.tar.gz -C ctx
+          echo "build=1" >> "$GITHUB_OUTPUT"
+      - name: Build and push (amd64 + arm64)
+        if: steps.rel.outputs.build == '1'
+        run: |
+          set -euo pipefail
+          docker run --privileged --rm tonistiigi/binfmt --install arm64 >/dev/null
+          docker buildx create --use >/dev/null
+          docker buildx build -f ctx/oss-runtime/Dockerfile --platform linux/amd64,linux/arm64 \
+            -t "$IMAGE:$VER" -t "$IMAGE:latest" \
+            --label "org.opencontainers.image.version=$VER" \
+            --label "org.opencontainers.image.title=AI Supers App server (self-hosted)" \
+            --label "org.opencontainers.image.url=https://aisupers.app/oss" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --push ctx
+        env:
+          VER: ${{ steps.rel.outputs.ver }}
