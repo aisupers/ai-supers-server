@@ -77,7 +77,7 @@ interface MemberSrc {
 }
 const MEMBERS: MemberSrc[] = [
     { id: "lin", name: { zh: "林总", en: "Lin" }, kind: "owner", role: { zh: "老板", en: "Founder" } },
-    { id: "zhou", name: { zh: "小周", en: "Zoe" }, kind: "human", role: { zh: "运营", en: "Operations" } },
+    { id: "zhou", name: { zh: "小夏", en: "Zoe" }, kind: "human", role: { zh: "运营", en: "Operations" } },
     { id: "copy", name: { zh: "文案 AI", en: "Copy AI" }, kind: "ai", engine: "Claude Code", role: { zh: "写文案、推文", en: "Writes copy and posts" } },
     { id: "data", name: { zh: "数据 AI", en: "Data AI" }, kind: "ai", engine: "Codex", role: { zh: "拉数据、做表", en: "Pulls data, builds sheets" } },
     { id: "dev", name: { zh: "开发 AI", en: "Dev AI" }, kind: "ai", engine: "Claude Code", role: { zh: "写代码、修问题", en: "Writes code, fixes bugs" } },

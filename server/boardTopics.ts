@@ -431,7 +431,7 @@ function num(v: unknown): number | null | undefined {
 }
 export async function tpPost(ctx: TpCtx, b: Row): Promise<TpRes> {
     if (!tpCanWrite(ctx.who))
-        return err(403, "自媒体页你只能看，改要找老板 / 秘书 / 运营 AI / 视频 AI / 秦朗");
+        return err(403, "自媒体页你只能看，改要找老板 / 秘书 / 运营 AI / 视频 AI");
     const db = ctx.db, now = ctx.now(), who = ctx.who;
     const act = String(b?.action || "");
     if (act === "create") {
@@ -590,7 +590,7 @@ export async function tpLinkTopic(db: D1Database, who: TpWho, v: unknown): Promi
         return null;
     const id = Number(v);
     if (!tpCanWrite(who))
-        return "你不能把它挂到选题上（选题只有老板 / 秘书 / 运营 AI / 视频 AI / 秦朗能改）";
+        return "你不能把它挂到选题上（选题只有老板 / 秘书 / 运营 AI / 视频 AI能改）";
     if (!(await topicRow(db, id)))
         return "没有这个选题";
     return id;
