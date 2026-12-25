@@ -1,114 +1,81 @@
-# Phiên bản mã nguồn mở của AI Supers App · Cài đặt trên máy chủ riêng của bạn bằng Docker
+# Phiên bản mã nguồn mở của AI Supers App · Cài đặt trên máy chủ riêng của bạn
 
 > English: [Install-Docker.en.md](Install-Docker.en.md) · 中文：[安装-Docker.md](安装-Docker.md)
 
-Chỉ một lệnh (hoặc một lệnh `docker run`), khoảng 10 phút. Phiên bản mã nguồn mở miễn phí và công khai. Sau đó mở tên miền của bạn, kích hoạt bằng tài khoản AI Supers, và bạn sẽ là chủ sở hữu của máy chủ này.
+Chỉ một lệnh là cài xong, khoảng 10 phút. Phiên bản mã nguồn mở miễn phí và công khai. Sau đó mở địa chỉ của bạn, kích hoạt bằng tài khoản AI Supers, và bạn sẽ là chủ sở hữu của máy chủ này.
 
 ## Những gì bạn cần
 
 | Mục | Yêu cầu |
 |---|---|
-| Máy chủ | Một máy chủ Linux (Ubuntu / Debian / CentOS…), khuyến nghị 2 CPU và 2 GB RAM; dung lượng ổ đĩa tùy vào số lượng tệp bạn lưu giữ (đo thực tế: image nặng khoảng 550 MB, lần build đầu tiên còn tải thêm image gốc node:24-slim khoảng 330 MB; một volume dữ liệu mới chỉ vài MB, mỗi lần cập nhật tự động sẽ giữ lại một bản sao của chương trình mới khoảng 45 MB, cộng thêm một điểm khôi phục vài MB; sau đó dung lượng chủ yếu tăng theo các tệp được tải lên). **Chỉ hỗ trợ máy chủ Linux; chạy trên Windows / Mac cần bạn tự dựng máy ảo — không được hỗ trợ, không khuyến khích.** |
-| Docker | Chưa cài thì chạy: `curl -fsSL https://get.docker.com \| sh` |
-| Tên miền | Một tên miền phụ như `chat.example.com` với **bản ghi A trỏ về IP của máy chủ** (việc kích hoạt và đăng nhập cần https; container tự xin chứng chỉ) |
-| Cổng | Mở cổng **80 và 443** trên tường lửa máy chủ / nhóm bảo mật đám mây (cổng 80 cần để xin chứng chỉ) |
+| Máy chủ | Một máy chủ Linux, khuyến nghị Ubuntu 22.04 / 24.04 hoặc Debian 12, 2 CPU, 2 GB RAM, ổ đĩa từ 20 GB trở lên; sau này thêm theo lượng tệp cần lưu. **Chỉ hỗ trợ máy chủ Linux**: không thể cài máy chủ trên Windows / Mac |
+| Cổng | Mở cổng **80 và 443** trên tường lửa máy chủ / nhóm bảo mật đám mây |
+| Tên miền (không bắt buộc) | Một tên miền phụ như `chat.example.com` với **bản ghi A trỏ về IP của máy chủ**. Không có thì dùng IP của máy chủ |
 | Tài khoản | Một tài khoản AI Supers (dùng để kích hoạt; các thành viên sau này đăng nhập bằng tài khoản riêng của họ) |
+
+Trên Ubuntu / Debian bạn không cần cài Docker trước, nó sẽ được cài tự động; các bản Linux khác thì bạn tự cài Docker trước.
 
 > Máy chủ đặt tại Trung Quốc đại lục: tên miền phải có giấy phép ICP trước khi có thể dùng công khai cổng 80 / 443.
 >
-> ⚠️ **Máy chủ tại Trung Quốc đại lục không thể kết nối tới AI ở nước ngoài**: các API của OpenAI / Claude / Gemini không thể truy cập được từ Trung Quốc đại lục, nên các thành viên AI sẽ không bao giờ kết nối được. Nếu bạn muốn dùng AI nước ngoài, hãy đặt máy chủ ở ngoài Trung Quốc đại lục (Hồng Kông, Singapore, Nhật Bản, Mỹ, …); máy chủ tại Trung Quốc đại lục chỉ phù hợp khi dùng các nhà cung cấp AI trong nước. Việc kích hoạt và tự động cập nhật cũng cần truy cập `https://ai.aisupers.app`, đường truyền này có thể chậm hoặc bị chặn từ Trung Quốc đại lục.
+> ⚠️ **Máy chủ tại Trung Quốc đại lục không thể kết nối tới AI ở nước ngoài**: các API của OpenAI / Claude / Gemini không thể truy cập được từ Trung Quốc đại lục, nên các thành viên AI sẽ không bao giờ kết nối được. Nếu bạn muốn dùng AI nước ngoài, hãy đặt máy chủ ở ngoài Trung Quốc đại lục (Hồng Kông, Singapore, Nhật Bản, Mỹ, …); máy chủ tại Trung Quốc đại lục chỉ phù hợp khi dùng các nhà cung cấp AI trong nước (như Qwen, DeepSeek, Kimi). Việc kích hoạt và tự động cập nhật cũng cần truy cập `https://ai.aisupers.app`, đường truyền này có thể chậm hoặc bị chặn từ Trung Quốc đại lục.
 
-## Cài đặt (ba bước)
+## Cài đặt (hai bước)
 
-Phiên bản mã nguồn mở **công khai — không cần đăng nhập, không cần thanh toán**. Chọn một trong hai cách:
-
-**1A. Một lệnh duy nhất (khuyến nghị)** — chạy với quyền root trên máy chủ Linux (lệnh sẽ tự cài Docker nếu cần và hỏi tên miền của bạn):
+**1. Chạy dòng lệnh này trên máy chủ với quyền root**
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
 ```
 
-Lệnh sẽ: cài Docker → tải phiên bản mã nguồn mở về và **kiểm tra chữ ký** (dừng lại nếu không khớp) → khởi động ba dịch vụ: không gian làm việc (workspace), connector và sao lưu hằng ngày → cung cấp mã thiết lập để bạn kích hoạt → hiển thị mã QR để kết nối máy này. Xem phần "Cài đặt trên một máy duy nhất" bên dưới. Khi xong, chuyển sang bước 3, "Kích hoạt".
+Lệnh sẽ hỏi tên miền của bạn; **không có tên miền thì cứ nhấn Enter** để dùng IP của máy chủ. Sau đó nó tự làm hết những việc này:
 
-**1B. Chỉ dùng image Docker** — bạn đã dùng Docker và chỉ muốn chạy không gian làm việc: dùng image công khai chính thức, **không cần đăng nhập, không cần build** (thay `chat.example.com` bằng tên miền của bạn):
+- Cài Docker (nếu chưa có)
+- Tải phiên bản mã nguồn mở và **kiểm tra chữ ký**, không khớp thì dừng
+- Khởi động ba dịch vụ trong `/opt/aisupers`: không gian làm việc, connector (cho AI trên máy này vào không gian làm việc) và sao lưu hằng ngày
+- Xin chứng chỉ https, thường trong vòng 1 phút
+- Cuối cùng đưa ra đường link kích hoạt, rồi hiện mã QR để kết nối máy này
 
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
-```
+**2. Kích hoạt**
 
-Image có hai bản `linux/amd64` và `linux/arm64`; Docker sẽ tự chọn bản phù hợp. Các tag phiên bản khớp với bản phát hành chính thức của App (ví dụ `:1.1.830`); `latest` luôn là bản phát hành mới nhất.
+Mở đường link kích hoạt trên màn hình, đăng nhập bằng tài khoản AI Supers và đồng ý. **Người bấm đồng ý chính là chủ sở hữu**, và được đưa thẳng vào không gian làm việc của bạn.
 
-> **Máy chủ tại Trung Quốc đại lục: hãy cấu hình mirror cho registry của Docker trước** (nếu không, việc pull image sẽ bị treo).
-> Thêm đoạn sau vào `/etc/docker/daemon.json` (máy chủ Tencent Cloud: dùng mirror có sẵn `https://mirror.ccs.tencentyun.com`; Alibaba Cloud: dùng địa chỉ hiển thị trong Container Registry → Image Accelerator):
-> ```json
-> { "registry-mirrors": ["https://mirror.ccs.tencentyun.com"] }
-> ```
-> Sau đó chạy `sudo systemctl restart docker`. `ghcr.io` cũng có thể chậm từ Trung Quốc đại lục; nếu không pull được, hãy dùng máy chủ đặt ngoài Trung Quốc đại lục.
-
-**2. Lần khởi động đầu tiên**
-
-Ở lần khởi động đầu tiên, hệ thống sẽ tạo cơ sở dữ liệu, sinh ra các khóa riêng của máy chủ này và một **mã thiết lập**, đồng thời xin chứng chỉ https cho tên miền (thường trong vòng một phút).
-
-**3. Kích hoạt**
-
-Trước tiên hãy lấy mã thiết lập (chỉ ai đọc được log của container mới có, nên không ai khác có thể kích hoạt trước bạn):
+Nếu trang yêu cầu mã thiết lập, mã cũng có trên màn hình. Nếu đã đóng màn hình, chạy dòng này để xem lại (chỉ người đăng nhập được vào máy chủ này mới xem được, để người khác không kích hoạt trước bạn):
 
 ```bash
-docker logs ai-supers 2>&1 | grep "setup code"
+sudo docker compose -f /opt/aisupers/docker-compose.yml logs platform 2>&1 | grep "setup code"
 ```
 
-Mở `https://chat.example.com` → trang kích hoạt → nhập mã thiết lập → nhấp "Kích hoạt bằng tài khoản AI Supers" → đăng nhập và đồng ý.
-**Ai là người đồng ý sẽ trở thành chủ sở hữu**, và được đưa thẳng vào không gian làm việc của họ. Sau khi kích hoạt, mã này sẽ không còn được in ra trong log nữa (nó vẫn được giữ trong tệp `setup-code` của volume).
+## Kiểm tra sau khi cài
 
-## Kiểm tra cài đặt
-
-Chạy lệnh này trên máy chủ (kết quả đầy đủ; trước khi kích hoạt, dòng "Kích hoạt" sẽ hiện `!`, mọi dòng khác đều phải có dấu ✓):
+Chạy trên máy chủ. Trước khi kích hoạt, dòng "Kích hoạt" hiện `!`; mọi dòng khác đều ✓ là đúng:
 
 ```bash
-docker exec ai-supers node oss-runtime/selfcheck-cli.mjs --en
+sudo docker compose -f /opt/aisupers/docker-compose.yml exec platform node oss-runtime/selfcheck-cli.mjs
 ```
 
-Trên trình duyệt, `https://chat.example.com/__selfcheck` chỉ hiện cho khách "Server OK / has a problem"; còn chủ sở hữu, khi đã đăng nhập vào app, sẽ thấy đầy đủ từng dòng (phiên bản, dung lượng ổ đĩa v.v. không hiển thị cho người ngoài). Các dòng:
+Bạn cũng có thể mở `https://<địa-chỉ-của-bạn>/__selfcheck` bằng trình duyệt: chủ sở hữu đã đăng nhập thấy được từng mục, người khác chỉ thấy "Server OK / has a problem".
 
-| Mục | Kiểm tra gì | Nếu không xanh thì làm sao |
+| Mục | Kiểm tra gì | Nếu có vấn đề |
 |---|---|---|
-| Cơ sở dữ liệu | Cơ sở dữ liệu chính đọc / ghi được, các bảng đầy đủ | Trang này sẽ chỉ cách khắc phục; giải pháp cuối cùng: khôi phục từ `/data/backups` |
-| Cơ sở dữ liệu không gian làm việc | Mỗi không gian làm việc một tệp SQLite; tạo + đọc đều hoạt động | Xem `docker logs ai-supers` |
-| Lưu trữ tệp | Tệp có thể lưu và đọc được; dung lượng trống (cảnh báo khi dưới 1 GB) | Dọn trống hoặc thêm dung lượng ổ đĩa |
-| Đẩy trực tiếp (live push) | Một WebSocket thật được mở và tin nhắn thử đến ngay lập tức | Nếu bạn đặt reverse proxy riêng phía trước, nó phải chuyển tiếp WebSocket (xem "Đã chạy sẵn Nginx") |
-| Kích hoạt | Đã kích hoạt hay chưa, lần xác minh gần nhất, trung tâm tài khoản có truy cập được không | Chưa kích hoạt: kích hoạt ở trang chủ; không truy cập được: máy chủ phải truy cập được `https://ai.aisupers.app` (cổng ra 443) |
-| Tác vụ định kỳ | Các tác vụ chạy mỗi phút / mỗi 10 phút | Khởi động lại container |
-| Phiên bản / địa chỉ | Phiên bản App, phiên bản Node, địa chỉ công khai | Không có địa chỉ: khởi động kèm `-e DOMAIN=…` |
-
-Ngay sau khi cài đặt, trước khi kích hoạt, dòng "Kích hoạt" sẽ có màu hổ phách (nhắc nhở); nó sẽ chuyển sang xanh khi đã kích hoạt.
+| Cơ sở dữ liệu | Cơ sở dữ liệu chính đọc / ghi được, các bảng đầy đủ | Trang sẽ ghi cách sửa; cách cuối cùng là khôi phục từ bản sao lưu |
+| Cơ sở dữ liệu không gian làm việc | Mỗi không gian làm việc một tệp, tạo và đọc được | Xem log (xem phần "Việc hằng ngày" bên dưới) |
+| Lưu trữ tệp | Lưu và đọc được tệp; dung lượng ổ đĩa còn lại (dưới 1 GB sẽ cảnh báo) | Dọn bớt hoặc thêm ổ đĩa |
+| Đẩy thời gian thực | Gửi thật một tin nhắn và nhận được ngay | Khởi động lại không gian làm việc |
+| Kích hoạt | Đã kích hoạt chưa, có kết nối được trung tâm tài khoản không | Chưa kích hoạt: mở địa chỉ và kích hoạt; không kết nối được: máy chủ phải truy cập được `https://ai.aisupers.app` (cổng ra 443) |
+| Tác vụ định kỳ | Các tác vụ mỗi phút / mỗi 10 phút đang chạy | Khởi động lại không gian làm việc |
+| Phiên bản / địa chỉ | Phiên bản chương trình, địa chỉ công khai | Địa chỉ sai: chạy lại dòng lệnh cài đặt |
 
 ## Việc hằng ngày
 
-| Việc cần làm | Lệnh |
+| Việc cần làm | Cách làm |
 |---|---|
-| Xem log | `docker logs -f ai-supers` |
-| Khởi động lại (dữ liệu vẫn giữ nguyên) | `docker restart ai-supers` |
-| Dừng / khởi động | `docker stop ai-supers` / `docker start ai-supers` |
-| Mời đồng nghiệp | Trong app: "Mời đồng nghiệp" (mục Thành viên) nhập email của họ → gửi cho họ đường link mời; họ đăng nhập bằng tài khoản AI Supers gắn với email đó (máy chủ không tự gửi email thay bạn) |
-| Cập nhật | **Tự động cập nhật được bật mặc định**: mỗi khi app chính thức ra bản mới, phiên bản mã nguồn mở cũng ra cùng số phiên bản ngay trong ngày; máy chủ của bạn kiểm tra mỗi đêm (`DAILY_AT`, mặc định 03:17) và tự cài đặt — một điểm khôi phục sẽ được tạo trước, và nếu phiên bản mới không qua được tự kiểm tra thì sẽ tự động rollback. Công tắc này nằm trong app ở "Cài đặt → Chung → Giới thiệu → Kiểm tra cập nhật" (hoặc mở `https://chat.example.com/oss/updates`); chỉ chủ sở hữu mới tắt / bật được, và "Kiểm tra cập nhật" / "Cập nhật ngay" trên cùng trang sẽ cài ngay lập tức. Thủ công (nếu bạn cài bằng image Docker): `docker pull ghcr.io/aisupers/ai-supers-server:latest`, sau đó `docker rm -f ai-supers` rồi chạy lại đúng lệnh `docker run` cũ (vẫn cùng `-v ai-supers-data:/data`, dữ liệu không bị động tới) |
+| Xem log | `sudo docker compose -f /opt/aisupers/docker-compose.yml logs -f platform` |
+| Khởi động lại không gian làm việc (dữ liệu vẫn giữ nguyên) | `sudo docker compose -f /opt/aisupers/docker-compose.yml restart platform` |
+| Dừng / khởi động tất cả dịch vụ | `sudo docker compose -f /opt/aisupers/docker-compose.yml stop` / `sudo docker compose -f /opt/aisupers/docker-compose.yml start` |
+| Mời đồng nghiệp | Trong app, dùng "Mời đồng nghiệp" (trang Thành viên), nhập email của họ rồi gửi cho họ đường link mời; họ đăng nhập bằng tài khoản AI Supers gắn với email đó (máy chủ không tự gửi email thay bạn) |
+| Cập nhật | **Tự động cập nhật được bật mặc định**: mỗi đêm máy chủ tự kiểm tra và tự cài, sao lưu trước khi cài, nếu bản mới không qua được tự kiểm tra thì tự quay lại bản cũ. Muốn cài ngay: trong app, "Cài đặt → Chung → Về chúng tôi → Kiểm tra cập nhật", rồi bấm "Cập nhật ngay". Chỉ chủ sở hữu mới tắt / bật được |
 
-## Cài đặt trên một máy duy nhất: không gian làm việc + connector + sao lưu hằng ngày (một lệnh)
-
-Để đưa luôn các AI của máy chủ này vào không gian làm việc và sao lưu mỗi ngày, hãy chạy lệnh này thay cho ba bước ở trên (Linux, với quyền root; sẽ cài Docker, dùng cổng 80 / 443):
-
-```bash
-curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Lệnh sẽ: cho bạn biết máy này có thể chạy cùng lúc bao nhiêu AI → hỏi tên miền → tải về và kiểm tra chữ ký, build image ngay trên máy → khởi động ba dịch vụ trong `/opt/aisupers` (không gian làm việc / connector / dịch vụ sao lưu) → cấp mã thiết lập để bạn kích hoạt → hiện mã QR trên terminal để kết nối máy này từ App. Connector giao tiếp với không gian làm việc ngay trong máy; không có gì đi ra ngoài.
-
-- Sao lưu: mỗi ngày lúc 03:00 vào `/var/backups/aisupers`, giữ 7 bản gần nhất; **không bao giờ** chứa khóa thiết bị của connector, thông tin đăng nhập của các chương trình AI hay khóa thành viên của các AI. App → Cài đặt → Chung → Giới thiệu → Máy chủ của tôi hiển thị ba dịch vụ, sao lưu ngay (chủ sở hữu và quản lý dự án), tải về và khôi phục (chỉ chủ sở hữu).
-- Một bản sao trong kho lưu trữ đám mây của riêng bạn (S3 / Cloudflare R2 / Aliyun OSS): chỉnh sửa `/opt/aisupers/backup.env`, sau đó chạy `cd /opt/aisupers && docker compose up -d keeper`.
-- Nếu không gian làm việc ngừng phản hồi: dịch vụ sao lưu kiểm tra mỗi 30 giây, khởi động lại sau 3 lần liên tiếp không phản hồi và báo việc này trong nhóm chính của không gian làm việc.
+Nếu không gian làm việc bị treo, dịch vụ sao lưu sẽ tự khởi động lại nó: kiểm tra mỗi 30 giây, 3 lần liên tiếp không phản hồi thì khởi động lại và báo trong nhóm chính.
 
 ## Đừng chạy AI ngay trên máy chủ
 
@@ -128,7 +95,7 @@ Vì vậy connector hiện tại và trình cài đặt một dòng lệnh **s�
 
 **Hãy làm một trong các cách sau thay vào đó:**
 
-1. **Bạn muốn chạy AI trên máy chủ**: dùng cách cài đặt trên một máy duy nhất ở trên (`--all`). Connector có container riêng, chạy với người dùng bình thường không có Docker, không có sudo, chỉ truy cập được API của không gian làm việc, và không thể chạm vào chương trình hay dữ liệu. Dịch vụ sao lưu (keeper) là một container riêng biệt mà AI không thể vào được.
+1. **Bạn muốn chạy AI trên máy chủ**: dùng dòng lệnh ở trên (`--all`). Connector có container riêng, chạy với người dùng bình thường không có Docker, không có sudo, chỉ truy cập được API của không gian làm việc, và không thể chạm vào chương trình hay dữ liệu. Dịch vụ sao lưu (keeper) là một container riêng biệt mà AI không thể vào được.
 2. **Cài connector trên một máy tính khác**: máy Mac / Windows của riêng bạn, hoặc một máy chủ khác — được khuyến nghị; AI sẽ dùng máy tính và thông tin đăng nhập hằng ngày của bạn.
 3. **Máy này không chạy không gian làm việc, chỉ là người dùng đang có quá nhiều quyền**: tạo một người dùng bình thường (không phải root, không thuộc nhóm docker / lxd, không có sudo miễn mật khẩu) rồi cài đặt với người dùng đó:
 
@@ -138,100 +105,46 @@ su - aiworker
 curl -fsSL https://aisupers.app/connect/install.sh | sh
 ```
 
-Bản thân lệnh cài đặt trên một máy duy nhất (`--all`) vẫn chạy với quyền root: root chỉ dùng để cài Docker và khởi động ba dịch vụ; còn AI chạy với người dùng bình thường bên trong container của connector.
+Bản thân dòng lệnh ở trên (`--all`) vẫn chạy với quyền root, và quy tắc này không ảnh hưởng tới nó: root chỉ dùng để cài Docker và khởi động ba dịch vụ; còn AI chạy với người dùng bình thường bên trong container của connector.
 
 Cách tổ chức nhiều AI và phân chia công việc: xem [khung quản lý AI](AI管理框架.en.md) (một gợi ý, không phải quy tắc bắt buộc).
 
-## Dữ liệu nằm ở đâu, và sao lưu
+## Sao lưu và khôi phục
 
-Mọi thứ đều nằm trong volume `ai-supers-data` (`/data` bên trong container):
+**Tự động**: mỗi ngày lúc 3:00 lưu một bản vào `/var/backups/aisupers`, giữ 7 bản gần nhất. Trong đó **không có** khóa thiết bị của connector, thông tin đăng nhập của các chương trình AI hay khóa thành viên của các AI.
 
-| Đường dẫn | Là gì |
-|---|---|
-| `control.db` | Cơ sở dữ liệu chính (tài khoản, danh sách không gian làm việc, trạng thái kích hoạt) |
-| `do/BoardWorkspaceDO/*.sqlite` | **Mỗi không gian làm việc một cơ sở dữ liệu** (tin nhắn, nhóm, thành viên, việc cần làm…) |
-| `storage/` | Hình ảnh và tệp đã tải lên |
-| `secrets.json` | Các khóa riêng của máy chủ này (được tạo ở lần khởi động đầu tiên). **Giữ bí mật**; nếu mất, mọi người sẽ phải đăng nhập lại |
-| `setup-code` | Mã thiết lập (dùng để kích hoạt, được tạo ở lần khởi động đầu tiên) |
-| `caddy/` | Chứng chỉ https |
-| `backups/` | Các điểm khôi phục được tạo trước mỗi lần cập nhật tự động |
+**Thao tác trong app**: ở "Cài đặt → Chung → Về chúng tôi → Máy chủ của tôi", bạn có thể sao lưu ngay (chủ sở hữu và quản lý dự án), tải về và khôi phục từ bản sao lưu (chỉ chủ sở hữu).
 
-Sao lưu toàn bộ (dừng container trong chốc lát là cách an toàn nhất):
+**Lưu thêm một bản vào kho đám mây của riêng bạn** (S3 / Cloudflare R2 / Aliyun OSS): chỉnh sửa `/opt/aisupers/backup.env`, sau đó chạy:
 
 ```bash
-docker stop ai-supers
-docker run --rm -v ai-supers-data:/data -v "$PWD":/backup busybox tar czf /backup/ai-supers-$(date +%F).tgz -C /data .
-docker start ai-supers
+sudo docker compose -f /opt/aisupers/docker-compose.yml up -d keeper
 ```
 
-Khôi phục: dừng container → giải nén tệp lưu trữ trở lại vào volume (`tar xzf … -C /data`) → khởi động container.
+## Đổi máy chủ
 
-## Không có tên miền, chỉ có một IP
+1. Máy chủ cũ: trong app bấm "Sao lưu ngay", rồi tải bản đó về máy tính của bạn
+2. Máy chủ mới: chạy dòng lệnh cài đặt, kích hoạt bằng cùng tài khoản AI Supers
+3. Đặt bản sao lưu đó, giữ nguyên tên, vào `/var/backups/aisupers` của máy chủ mới, rồi chọn nó trong "Máy chủ của tôi" trên app của máy chủ mới và bấm khôi phục
+4. Nếu có tên miền, đổi bản ghi A sang IP của máy chủ mới
+5. Kết nối lại connector và các AI trên máy chủ mới; bản sao lưu không mang theo khóa của chúng
 
-Hãy dùng `PUBLIC_IP` thay thế (cũng có thể đặt cùng với `DOMAIN`, khi đó cả IP lẫn tên miền đều hoạt động):
+## Không có tên miền, chỉ có IP
 
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e PUBLIC_IP=203.0.113.10 \
-  -v ai-supers-data:/data ghcr.io/aisupers/ai-supers-server:latest
-```
+Khi cài đặt cứ nhấn Enter là được.
 
-Ở lần khởi động đầu tiên, một chứng chỉ tự ký sẽ được tạo cho IP đó (hạn 10 năm, được giữ trong volume dữ liệu tại `/data/tls`, dùng lại ở mỗi lần khởi động nên dấu vân tay (fingerprint) của nó không bao giờ đổi); dòng `[https]` trong `docker logs ai-supers` sẽ hiển thị dấu vân tay này.
-Khi trình duyệt mở `https://203.0.113.10`, nó sẽ cảnh báo chứng chỉ không đáng tin: kiểm tra dấu vân tay rồi tiếp tục. Với connector: chạy `aisupers-connector pair --platform https://203.0.113.10 --insecure`, và gõ yes khi dấu vân tay nó hiển thị khớp với dòng trong log.
-Đổi IP sẽ tạo chứng chỉ mới (dấu vân tay mới: phải pair lại connector với `--insecure`). Để chủ động thay chứng chỉ (ví dụ khi khóa có thể đã bị lộ): chạy `docker exec ai-supers rm -rf /data/tls && docker restart ai-supers`; log sẽ hiện dấu vân tay mới, sau đó trên mỗi connector chạy `aisupers-connector pair --again --platform https://<IP> --insecure` và kiểm tra lại.
+- **IP công khai**: tự động xin chứng chỉ hợp lệ và tự gia hạn, trình duyệt không cảnh báo, điện thoại kết nối trực tiếp được. Cổng 80 và 443 phải truy cập được từ internet
+- **IP nội bộ, hoặc không xin được chứng chỉ**: chuyển sang chứng chỉ tự ký. Trình duyệt sẽ cảnh báo chứng chỉ không đáng tin; đối chiếu dấu vân tay rồi tiếp tục. Dấu vân tay nằm ở dòng `[https]` trong log. Với connector, dùng `aisupers-connector pair --platform https://<IP> --insecure`, nếu dấu vân tay nó hiện giống trong log thì gõ yes
 
-## Đã chạy sẵn Nginx / https riêng của bạn
-
-Bỏ qua https tích hợp sẵn: không đặt `DOMAIN`, chỉ mở cổng 8080 trên localhost, và cho nó biết địa chỉ công khai:
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 \
-  -e BOARD_HOST=chat.example.com -e TRUST_PROXY=1 \
-  -v ai-supers-data:/data ghcr.io/aisupers/ai-supers-server:latest
-```
-
-Nginx phải chuyển tiếp WebSocket (nếu không, tính năng đẩy trực tiếp sẽ không kết nối được và tin nhắn phải chờ polling):
-
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    client_max_body_size 200m;
-    proxy_read_timeout 3600s;
-}
-```
-
-Chỉ bật `TRUST_PROXY=1` khi proxy của bạn thực sự đứng phía trước (nó khiến app tin tưởng IP người truy cập mà proxy chuyển tới); đừng để cổng 8080 lộ ra internet.
-Khi đã đặt `DOMAIN` / `PUBLIC_IP`, app chỉ lắng nghe trên 127.0.0.1:8080 bên trong container và chỉ tin IP người truy cập đến từ lớp https tích hợp sẵn, vì vậy đừng thêm `-p 8080:8080` vào kiểu cài đặt này (có thêm cũng không kết nối được).
-
-## Cấu hình (`-e NAME=value`)
-
-| Tên | Mặc định | Ý nghĩa |
-|---|---|---|
-| `DOMAIN` | rỗng | Tên miền công khai; khi đặt, chứng chỉ https sẽ được xin tự động và app chỉ phản hồi trên tên miền này |
-| `ACME_EMAIL` | rỗng | Email dùng cho chứng chỉ (Let's Encrypt sẽ gửi thư nếu việc gia hạn cứ thất bại) |
-| `PUBLIC_IP` | rỗng | IP của máy chủ này; khi đặt, https sẽ phục vụ trên IP đó bằng chứng chỉ tự ký (10 năm, lưu trong /data/tls) |
-| `BOARD_HOST` | = `DOMAIN` (= `PUBLIC_IP` nếu không có tên miền) | Địa chỉ công khai (đặt mục này khi bạn tự xử lý https) |
-| `TRUST_PROXY` | 1 khi đã đặt `DOMAIN` hoặc `PUBLIC_IP` | Có tin IP người truy cập do proxy phía trước chuyển tới hay không |
-| `MAX_UPLOAD_MB` | 200 | Kích thước request lớn nhất tính bằng MB |
-| `TZ` | UTC | Múi giờ, ví dụ `Europe/Berlin` |
-| `DAILY_AT` | 03:17 | Giờ kiểm tra cập nhật mỗi ngày (cập nhật tự động) |
+Sau này có tên miền: trỏ bản ghi A về đây trước, rồi chạy lại dòng lệnh cài đặt và nhập tên miền. Dữ liệu không bị động tới.
 
 ## Các vấn đề thường gặp
 
-- **Lỗi chứng chỉ / tên miền không mở được**: tên miền chưa trỏ về máy chủ này, hoặc cổng 80 đang bị đóng / bị chương trình khác chiếm (xem các dòng `[https]` trong `docker logs ai-supers`).
-- **Trang kích hoạt báo "Could not reach the account center"**: máy chủ không truy cập được `https://ai.aisupers.app`; kiểm tra mạng ra ngoài / proxy.
-- **Trang kích hoạt báo need_https**: không thể kích hoạt từ `http://IP:8080`; hãy dùng tên miền https.
+- **Địa chỉ không mở được / lỗi chứng chỉ**: tên miền chưa trỏ về máy chủ này, hoặc cổng 80 chưa mở hay bị chương trình khác chiếm. Xem các dòng `[https]` trong log.
+- **Trang kích hoạt báo "Could not reach the account center"**: máy chủ không truy cập được `https://ai.aisupers.app`; kiểm tra mạng ra ngoài.
+- **Trang kích hoạt báo need_https**: phải mở bằng địa chỉ bắt đầu bằng https.
 - **"This server already has an owner"**: chỉ tài khoản kích hoạt đầu tiên mới là chủ sở hữu; người khác bấm Kích hoạt cũng không thay đổi được điều đó.
-- **Người khác đã kích hoạt trước** (mã thiết lập bị lộ): nếu bạn chưa có dữ liệu gì, cách đơn giản nhất là xóa volume rồi cài lại — `docker rm -f ai-supers && docker volume rm ai-supers-data`, sau đó làm lại bước 2 (một mã thiết lập mới sẽ được tạo).
-- **Trang kích hoạt báo "Wrong setup code"**: hãy sao chép toàn bộ chuỗi từ `docker logs ai-supers 2>&1 | grep "setup code"` (phân biệt chữ hoa/thường, không có khoảng trắng).
-- **Không xác minh trực tuyến trong 7 ngày**: app sẽ bị khóa, toàn bộ dữ liệu vẫn được giữ nguyên; khi kết nối mạng trở lại, chủ sở hữu mở trang web và xác minh lại là được.
-- **Mô hình AI tích hợp sẵn**: Cloudflare Workers AI từ đám mây chính thức không khả dụng trên máy chủ tự host; các thành viên AI sẽ dùng khóa AI mà bạn tự thêm vào.
-- **"Docs"**: phiên bản tự host hiện chưa có tính năng "Docs" (không có app như vậy trong console); các tệp (kể cả tệp Markdown và HTML) gửi dưới dạng đính kèm trong chat vẫn tải lên và tải xuống bình thường. Đây không phải mục màu đỏ trong tự kiểm tra.
+- **Trang kích hoạt báo "Wrong setup code"**: chạy lại lệnh ở phần "Kích hoạt" bên trên, sao chép toàn bộ chuỗi (phân biệt chữ hoa/thường, không có khoảng trắng).
+- **Quá 7 ngày không xác minh trực tuyến**: chương trình bị khóa, dữ liệu vẫn còn nguyên; khi có mạng trở lại, chủ sở hữu mở trang web và xác minh lại là được.
+- **AI dùng hạn mức của ai**: dùng Claude Code, Codex hoặc khóa AI của chính bạn; máy chủ không kèm hạn mức AI.
+- **"Tài liệu"**: phiên bản tự cài hiện chưa có tính năng "Tài liệu"; các tệp (kể cả Markdown, HTML) gửi dưới dạng đính kèm trong chat vẫn tải lên và tải xuống bình thường.
