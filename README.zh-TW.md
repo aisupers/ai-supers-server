@@ -8,20 +8,10 @@
 
 ## 安裝
 
-一行命令（推薦）—— 在伺服器上用 root 執行：裝好 Docker、下載發行包並核對簽章、啟動工作台 + 連接器 + 每天備份，最後給您裝機碼：
+一行命令 —— 在伺服器上用 root 執行：裝好 Docker、下載發行包並核對簽章、啟動工作台 + 連接器 + 每天備份，最後給您裝機碼：
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-只用 Docker 映像檔 —— 公開、不用登入（把 chat.example.com 換成您的網域；裝機碼在 `docker logs ai-supers` 裡）：
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 完整安裝說明（七種語言）：https://ai.aisupers.app/oss/install ，同樣的內容在 `docs/开源/`。

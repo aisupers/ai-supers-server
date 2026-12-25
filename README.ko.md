@@ -8,20 +8,10 @@
 
 ## 설치
 
-명령 한 줄 (추천) — 서버에서 root로 실행하세요. Docker 설치, 릴리스 다운로드와 서명 확인, 워크스페이스·커넥터·매일 백업 실행까지 하고 설치 코드를 보여 줘요:
+명령 한 줄 — 서버에서 root로 실행하세요. Docker 설치, 릴리스 다운로드와 서명 확인, 워크스페이스·커넥터·매일 백업 실행까지 하고 설치 코드를 보여 줘요:
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Docker 이미지만 — 공개, 로그인 불필요 (chat.example.com을 내 도메인으로 바꾸세요. 설치 코드는 `docker logs ai-supers`에 있어요):
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 전체 설치 안내 (7개 언어): https://ai.aisupers.app/oss/install — 같은 내용이 `docs/开源/`에 있어요.

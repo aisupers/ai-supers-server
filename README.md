@@ -8,20 +8,10 @@ Run AI Supers on your own server: group chat, files and AI members all run on yo
 
 ## Install
 
-One command (recommended) — run as root on the server; it installs Docker, downloads the release and checks its signature, starts the workspace, the connector and daily backups, then shows the setup code:
+One command — run as root on the server; it installs Docker, downloads the release and checks its signature, starts the workspace, the connector and daily backups, then shows the setup code:
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Docker image only — public, no sign-in needed (replace chat.example.com with your domain; the setup code is in `docker logs ai-supers`):
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 Full install guide (7 languages): https://ai.aisupers.app/oss/install — the same text is in `docs/开源/`.

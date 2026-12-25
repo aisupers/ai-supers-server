@@ -8,20 +8,10 @@ Chạy AI Supers trên máy chủ của bạn: chat nhóm, tệp và thành viê
 
 ## Cài đặt
 
-Một lệnh (khuyên dùng) — chạy bằng root trên máy chủ: cài Docker, tải bản phát hành và kiểm tra chữ ký, khởi động không gian làm việc, trình kết nối và sao lưu hằng ngày, rồi hiện mã cài đặt:
+Một lệnh duy nhất — chạy bằng root trên máy chủ: cài Docker, tải bản phát hành và kiểm tra chữ ký, khởi động không gian làm việc, trình kết nối và sao lưu hằng ngày, rồi hiện mã cài đặt:
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Chỉ dùng Docker image — công khai, không cần đăng nhập (thay chat.example.com bằng tên miền của bạn; mã cài đặt nằm trong `docker logs ai-supers`):
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 Hướng dẫn cài đặt đầy đủ (7 ngôn ngữ): https://ai.aisupers.app/oss/install — nội dung giống trong `docs/开源/`.

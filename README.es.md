@@ -8,20 +8,10 @@ Ejecuta AI Supers en tu propio servidor: el chat de grupo, los archivos y los mi
 
 ## Instalación
 
-Un comando (recomendado): ejecútalo como root en el servidor; instala Docker, descarga la versión y comprueba su firma, inicia el espacio de trabajo, el conector y las copias diarias, y te muestra el código de instalación:
+Un solo comando: ejecútalo como root en el servidor; instala Docker, descarga la versión y comprueba su firma, inicia el espacio de trabajo, el conector y las copias diarias, y te muestra el código de instalación:
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Solo la imagen de Docker: pública, sin iniciar sesión (cambia chat.example.com por tu dominio; el código de instalación está en `docker logs ai-supers`):
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 Guía de instalación completa (7 idiomas): https://ai.aisupers.app/oss/install — el mismo texto está en `docs/开源/`.

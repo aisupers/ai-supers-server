@@ -8,20 +8,10 @@
 
 ## インストール
 
-コマンド 1 行（おすすめ）— サーバーで root として実行します。Docker のインストール、リリースのダウンロードと署名確認、ワークスペース・コネクタ・毎日のバックアップの起動まで行い、最後にセットアップコードを表示します：
+コマンド 1 行 — サーバーで root として実行します。Docker のインストール、リリースのダウンロードと署名確認、ワークスペース・コネクタ・毎日のバックアップの起動まで行い、最後にセットアップコードを表示します：
 
 ```bash
 curl -fsSL https://aisupers.app/connect/install.sh | sudo sh -s -- --all
-```
-
-Docker イメージだけ — 公開、ログイン不要（chat.example.com をご自分のドメインに置き換えてください。セットアップコードは `docker logs ai-supers` にあります）：
-
-```bash
-docker run -d --name ai-supers --restart unless-stopped \
-  -p 80:80 -p 443:443 \
-  -e DOMAIN=chat.example.com \
-  -v ai-supers-data:/data \
-  ghcr.io/aisupers/ai-supers-server:latest
 ```
 
 インストールガイド全文（7 言語）：https://ai.aisupers.app/oss/install — 同じ内容が `docs/开源/` にあります。
